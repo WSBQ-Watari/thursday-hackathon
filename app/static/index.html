@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Thursday AI - Executive Productivity Assistant</title>
+    
+    <!-- Google Fonts & Material Icons -->
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    
+    <!-- Tailwind CSS with custom styling properties -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        background: "#070707",
+                        surface: "#111111",
+                        primary: "#4F8DFF",
+                        secondary: "#7DD3FC",
+                        success: "#22C55E",
+                        warning: "#FACC15",
+                        danger: "#EF4444",
+                        "on-background": "#FFFFFF",
+                        "on-surface-variant": "#AFAFAF"
+                    },
+                    borderRadius: {
+                        "card": "22px"
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            background-color: #070707;
+            font-family: 'Inter', sans-serif;
+            color: #FFFFFF;
+            overflow-x: hidden;
+        }
+
+        /* Ambient glows and backdrops */
+        .ambient-glow-1 {
+            position: absolute;
+            top: -10%;
+            left: -10%;
+            width: 50%;
+            height: 50%;
+            background: radial-gradient(circle, rgba(79, 141, 255, 0.08) 0%, rgba(0,0,0,0) 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .ambient-glow-2 {
+            position: absolute;
+            bottom: -10%;
+            right: -10%;
+            width: 50%;
+            height: 50%;
+            background: radial-gradient(circle, rgba(125, 211, 252, 0.05) 0%, rgba(0,0,0,0) 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Frosted Glass Panes */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 40px 80px -20px rgba(0,0,0,0.6);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.06);
+            border-top: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 25px 50px -12px rgba(79, 141, 255, 0.08);
+        }
+
+        .ai-pulse-glow {
+            box-shadow: 0 0 30px rgba(79, 141, 255, 0.15);
+            animation: orbPulse 4s infinite alternate ease-in-out;
+        }
+
+        @keyframes orbPulse {
+            0% { box-shadow: 0 0 20px rgba(79, 141, 255, 0.1); }
+            100% { box-shadow: 0 0 40px rgba(125, 211, 252, 0.25); }
+        }
+
+        /* Scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 9999px;
+        }
+
+        /* SVG Line drawing animation */
+        .chart-line {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: drawLine 2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes drawLine {
+            to { stroke-dashoffset: 0; }
+        }
+
+        /* Active Navigation highlight */
+        .nav-active {
+            background: rgba(255, 255, 255, 0.08);
+            color: #FFFFFF;
+            border-left: 3px solid #4F8DFF;
+        }
+
+        /* Shimmer Loading UI */
+        .shimmer {
+            background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.03) 75%);
+            background-size: 200% 100%;
+            animation: loadingShimmer 1.5s infinite;
+        }
+
+        @keyframes loadingShimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body class="min-h-screen relative overflow-y-auto antialiased">
+
+    <!-- Ambient Ambient Glow Backdrop -->
+    <div class="ambient-glow-1"></div>
+    <div class="ambient-glow-2"></div>
+
+    <div class="flex h-screen overflow-hidden z-10 relative">
+
+        <!-- DESKTOP SIDEBAR -->
+        <aside class="hidden md:flex flex-col w-64 bg-surface/40 backdrop-blur-2xl border-r border-white/5 p-6 shrink-0 z-20">
+            <div class="mb-8">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-primary to-secondary flex items-center justify-center font-bold text-lg text-black shadow-md">
+                        T
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold tracking-tight">Thursday</h1>
+                        <span class="text-xs text-on-surface-variant font-medium tracking-wide uppercase">AI Assistant</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="flex-1 space-y-1.5" id="desktop-nav">
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-active w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-on-surface-variant hover:bg-white/5 hover:text-white transition-all text-sm font-medium">
+                    <span class="material-symbols-outlined text-lg">dashboard</span>
+                    Dashboard
+                </button>
+                <button onclick="switchTab('tasks')" id="nav-tasks" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-on-surface-variant hover:bg-white/5 hover:text-white transition-all text-sm font-medium">
+                    <span class="material-symbols-outlined text-lg">checklist</span>
+                    Tasks
+                </button>
+                <button onclick="switchTab('calendar')" id="nav-calendar" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-on-surface-variant hover:bg-white/5 hover:text-white transition-all text-sm font-medium">
+                    <span class="material-symbols-outlined text-lg">calendar_today</span>
+                    Calendar
+                </button>
+                <button onclick="switchTab('ai')" id="nav-ai" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-on-surface-variant hover:bg-white/5 hover:text-white transition-all text-sm font-medium">
+                    <span class="material-symbols-outlined text-lg">smart_toy</span>
+                    AI Assistant
+                </button>
+                <button onclick="switchTab('insights')" id="nav-insights" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-on-surface-variant hover:bg-white/5 hover:text-white transition-all text-sm font-medium">
+                    <span class="material-symbols-outlined text-lg">analytics</span>
+                    Insights
+                </button>
+                <button onclick="switchTab('settings')" id="nav-settings" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-on-surface-variant hover:bg-white/5 hover:text-white transition-all text-sm font-medium">
+                    <span class="material-symbols-outlined text-lg">settings</span>
+                    Settings
+                </button>
+            </nav>
+
+            <!-- Active User Profile Card -->
+            <div class="border-t border-white/5 pt-4 mt-auto flex items-center gap-3 cursor-pointer group" onclick="switchTab('settings')">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-primary to-secondary p-0.5 shadow-md">
+                    <div class="w-full h-full bg-surface rounded-full flex items-center justify-center font-semibold text-white">GU</div>
+                </div>
+                <div>
+                    <h4 class="text-sm font-semibold text-white group-hover:text-primary transition-colors">Guest User</h4>
+                    <p class="text-xs text-on-surface-variant">guest@thursday.ai</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN LAYOUT -->
+        <div class="flex-1 flex flex-col overflow-hidden relative">
+
+            <!-- MOBILE TOP HEADER -->
+            <header class="md:hidden flex items-center justify-between h-16 bg-surface/30 backdrop-blur-2xl border-b border-white/5 px-6 z-20">
+                <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-md bg-gradient-to-tr from-primary to-secondary flex items-center justify-center font-bold text-sm text-black">
+                        T
+                    </div>
+                    <span class="text-lg font-bold">Thursday</span>
+                </div>
+                <button class="text-white relative" onclick="triggerTestAlert()">
+                    <span class="material-symbols-outlined">notifications</span>
+                </button>
+            </header>
+
+            <!-- CONTENT VIEWS WINDOW -->
+            <main class="flex-1 overflow-y-auto p-6 md:p-10 pb-24 md:pb-10 z-10">
+
+                <!-- 1. DASHBOARD TAB -->
+                <section id="tab-dashboard" class="max-w-6xl mx-auto space-y-8 animate-fade-up">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-3xl font-bold tracking-tight" id="dashboard-greeting">Good Morning</h2>
+                            <p class="text-on-surface-variant mt-1.5" id="dashboard-quote">The AI has already done the thinking. You simply take action.</p>
+                        </div>
+                        <div class="flex items-center gap-3 bg-white/5 border border-white/5 px-4 py-2.5 rounded-full w-fit">
+                            <span class="material-symbols-outlined text-primary text-sm animate-pulse">auto_awesome</span>
+                            <span class="text-xs font-semibold text-white">Syncing Google Workspace</span>
+                        </div>
+                    </div>
+
+                    <!-- Metrics Panels Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- Card 1: Focus Score Ring -->
+                        <div class="glass-card rounded-card p-6 flex items-center justify-between">
+                            <div>
+                                <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Focus score</span>
+                                <h3 class="text-4xl font-bold mt-2" id="val-focus-score">85</h3>
+                                <p class="text-xs text-success font-medium mt-1 flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-xs">trending_up</span> +3.5% vs yesterday
+                                </p>
+                            </div>
+                            <!-- Circular Indicator SVG -->
+                            <div class="relative w-20 h-20">
+                                <svg class="w-full h-full transform -rotate-90">
+                                    <circle cx="40" cy="40" r="34" stroke="rgba(255,255,255,0.05)" stroke-width="6" fill="transparent"/>
+                                    <circle id="score-ring-circle" cx="40" cy="40" r="34" stroke="#4F8DFF" stroke-width="6" fill="transparent" stroke-dasharray="213.6" stroke-dashoffset="32"/>
+                                </svg>
+                                <span class="absolute inset-0 flex items-center justify-center text-xs font-bold text-white">85%</span>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Completion Prediction -->
+                        <div class="glass-card rounded-card p-6 flex items-center justify-between">
+                            <div>
+                                <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Task Completion Target</span>
+                                <h3 class="text-4xl font-bold mt-2" id="val-completion-pred">92%</h3>
+                                <p class="text-xs text-on-surface-variant font-medium mt-1">High probability of completing today's tasks.</p>
+                            </div>
+                            <div class="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                <span class="material-symbols-outlined text-3xl">done_all</span>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Next Major Action Widget -->
+                        <div class="glass-card rounded-card p-6 bg-gradient-to-br from-primary/10 to-transparent border border-primary/20 flex flex-col justify-between">
+                            <div>
+                                <span class="text-xs font-semibold uppercase tracking-wider text-primary">Most Important Task</span>
+                                <h4 class="text-lg font-bold mt-1 text-white truncate" id="val-mit-title">Review DeepMind Specs</h4>
+                                <p class="text-xs text-on-surface-variant mt-1">Estimated: 45m | High Difficulty</p>
+                            </div>
+                            <button onclick="startFocusTimer(45, 'Review DeepMind Specs')" class="mt-4 w-full bg-primary hover:bg-primary/90 text-black text-xs font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-1.5 transition-all active:scale-[0.98]">
+                                <span class="material-symbols-outlined text-sm font-bold">play_arrow</span> Start Focus session
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Daily Schedule Timeline & Side Info Panel -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        
+                        <!-- Timeline Section (2 Columns) -->
+                        <div class="lg:col-span-2 space-y-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <h3 class="text-xl font-bold">Optimized Timeline</h3>
+                                <button onclick="triggerScheduleRebuild()" class="text-xs text-primary hover:underline flex items-center gap-1 font-semibold">
+                                    <span class="material-symbols-outlined text-sm">construction</span> Rebuild with AI
+                                </button>
+                            </div>
+
+                            <div class="relative pl-6 space-y-4 border-l border-white/5" id="timeline-schedule-container">
+                                <!-- Loaded dynamically or falls back -->
+                                <div class="shimmer h-16 w-full rounded-2xl"></div>
+                                <div class="shimmer h-16 w-full rounded-2xl"></div>
+                            </div>
+                        </div>
+
+                        <!-- AI Suggestions & Gmail Sync Sidebars -->
+                        <div class="space-y-6">
+                            
+                            <!-- AI Suggestions Card -->
+                            <div class="glass-card rounded-card p-6 space-y-4">
+                                <div class="flex items-center gap-2 text-primary">
+                                    <span class="material-symbols-outlined text-lg">smart_toy</span>
+                                    <h4 class="text-sm font-semibold uppercase tracking-wide">AI Recommendation</h4>
+                                </div>
+                                <ul class="space-y-3 text-sm" id="dashboard-ai-suggestions">
+                                    <!-- Suggestions filled dynamically -->
+                                </ul>
+                            </div>
+
+                            <!-- Gmail task extractor preview card -->
+                            <div class="glass-card rounded-card p-6 space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2 text-warning">
+                                        <span class="material-symbols-outlined text-lg">mail</span>
+                                        <h4 class="text-sm font-semibold uppercase tracking-wide">Gmail Sync</h4>
+                                    </div>
+                                    <button onclick="syncGmailEmails()" class="text-xs text-primary hover:underline">Sync inbox</button>
+                                </div>
+                                <div class="space-y-3 text-xs" id="gmail-inbox-preview">
+                                    <p class="text-on-surface-variant italic">No new emails synced. Sync Gmail to search for hidden tasks.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- 2. TASKS TAB -->
+                <section id="tab-tasks" class="max-w-4xl mx-auto space-y-8 hidden animate-fade-up">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-3xl font-bold tracking-tight">Active Workload</h2>
+                            <p class="text-on-surface-variant mt-1">Manage and sync task priorities evaluated by Gemini.</p>
+                        </div>
+                        <button onclick="document.getElementById('task-create-modal').classList.remove('hidden')" class="bg-primary hover:bg-primary/90 text-black font-semibold text-sm px-4 py-2 rounded-xl flex items-center gap-1.5 transition-all">
+                            <span class="material-symbols-outlined text-lg font-bold">add</span> Create Task
+                        </button>
+                    </div>
+
+                    <!-- Filter panel buttons -->
+                    <div class="flex flex-wrap items-center gap-2 bg-white/5 p-1 rounded-xl w-fit">
+                        <button onclick="filterTasks('all')" class="task-filter-btn px-4 py-2 text-xs font-semibold rounded-lg bg-white/10 text-white">All</button>
+                        <button onclick="filterTasks('active')" class="task-filter-btn px-4 py-2 text-xs font-semibold rounded-lg text-on-surface-variant hover:text-white">Active</button>
+                        <button onclick="filterTasks('completed')" class="task-filter-btn px-4 py-2 text-xs font-semibold rounded-lg text-on-surface-variant hover:text-white">Completed</button>
+                        <button onclick="filterTasks('archived')" class="task-filter-btn px-4 py-2 text-xs font-semibold rounded-lg text-on-surface-variant hover:text-white">Archived</button>
+                        <button onclick="archiveCompletedTasks()" class="px-4 py-2 text-xs font-semibold text-danger hover:underline border-l border-white/5 ml-2">Archive Completed</button>
+                    </div>
+
+                    <!-- Tasks grid layout -->
+                    <div class="space-y-4" id="tasks-list-container">
+                        <!-- Loaded dynamically -->
+                        <div class="shimmer h-24 w-full rounded-2xl"></div>
+                        <div class="shimmer h-24 w-full rounded-2xl"></div>
+                    </div>
+                </section>
+
+                <!-- 3. CALENDAR TAB -->
+                <section id="tab-calendar" class="max-w-4xl mx-auto space-y-8 hidden animate-fade-up">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-3xl font-bold tracking-tight">Interactive Calendar</h2>
+                            <p class="text-on-surface-variant mt-1">Synchronized with Google Calendar and organized by AI.</p>
+                        </div>
+                        <div class="flex gap-3">
+                            <button onclick="syncGoogleCalendar()" class="border border-white/10 hover:bg-white/5 text-white font-semibold text-sm px-4 py-2 rounded-xl flex items-center gap-1.5 transition-all">
+                                <span class="material-symbols-outlined text-lg">sync</span> Sync Google
+                            </button>
+                            <button onclick="triggerScheduleRebuild()" class="bg-primary hover:bg-primary/90 text-black font-semibold text-sm px-4 py-2 rounded-xl flex items-center gap-1.5 transition-all">
+                                <span class="material-symbols-outlined text-lg">construction</span> AI Optimization
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Timeline agenda display container -->
+                    <div class="glass-card rounded-card p-6">
+                        <div class="flex items-center justify-between border-b border-white/5 pb-4 mb-6">
+                            <span class="text-sm font-semibold text-on-surface-variant" id="calendar-current-date">Today's Schedule</span>
+                            <div class="flex items-center gap-1 text-xs text-primary font-semibold">
+                                <span class="material-symbols-outlined text-sm">event_available</span> Active sync
+                            </div>
+                        </div>
+
+                        <div class="space-y-6" id="calendar-timeline-container">
+                            <!-- Filled dynamically -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. AI ASSISTANT TAB -->
+                <section id="tab-ai" class="max-w-3xl mx-auto space-y-8 hidden animate-fade-up">
+                    <div class="text-center space-y-2">
+                        <h2 class="text-3xl font-bold tracking-tight">AI Executive Assistant</h2>
+                        <p class="text-on-surface-variant max-w-md mx-auto">Talk to Thursday or click a quick action to organize your workload instantly.</p>
+                    </div>
+
+                    <!-- Floating WebGL Liquid Glass AI Orb centerpiece -->
+                    <div class="relative w-64 h-64 mx-auto flex items-center justify-center rounded-full glass-panel border border-primary/20 shadow-[0_0_50px_rgba(79,141,255,0.08)]">
+                        <!-- Canvas WebGL Shader orb embedded directly -->
+                        <canvas id="shader-canvas-ANIMATION_8" class="absolute inset-0 w-full h-full rounded-full cursor-pointer"></canvas>
+                        
+                        <!-- Mini Orb center indicator -->
+                        <div class="w-12 h-12 bg-black rounded-full z-10 flex items-center justify-center border border-primary/30 shadow-lg pointer-events-none">
+                            <span class="material-symbols-outlined text-primary text-xl animate-pulse">auto_awesome</span>
+                        </div>
+                    </div>
+
+                    <!-- Chat input terminal -->
+                    <div class="glass-card rounded-card p-6 space-y-4">
+                        <div class="relative flex items-center bg-white/5 border border-white/5 rounded-2xl px-4 py-3 focus-within:border-primary/50 transition-all">
+                            <input id="ai-chat-input" type="text" placeholder="Tell Thursday to plan, prioritize, sync calendar or write code..." class="flex-1 bg-transparent border-0 outline-0 p-0 text-white placeholder-on-surface-variant text-sm focus:ring-0" onkeydown="handleChatSubmit(event)"/>
+                            <button id="voice-rec-btn" onclick="startVoiceSimulation()" class="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 text-white flex items-center justify-center transition-all scale-95 hover:scale-100 active:scale-95 ml-2">
+                                <span class="material-symbols-outlined text-lg" id="voice-icon">mic</span>
+                            </button>
+                        </div>
+                        
+                        <!-- Response feedback block -->
+                        <div id="ai-assistant-output-box" class="p-4 bg-white/5 rounded-2xl border border-white/5 text-sm hidden">
+                            <div class="flex items-center gap-2 mb-2 text-primary">
+                                <span class="material-symbols-outlined text-sm">smart_toy</span>
+                                <span class="text-xs font-semibold">Thursday AI Response</span>
+                            </div>
+                            <p id="ai-assistant-output-text" class="text-on-surface-variant leading-relaxed"></p>
+                        </div>
+                    </div>
+
+                    <!-- Suggested Presets Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <button onclick="aiAssistantCommand('Plan My Day')" class="glass-card p-4 rounded-xl text-left hover:border-primary/40 flex items-start gap-3.5 transition-all text-sm">
+                            <span class="material-symbols-outlined text-primary p-2 bg-primary/10 rounded-lg">event_repeat</span>
+                            <div>
+                                <h4 class="font-semibold">Plan My Day</h4>
+                                <p class="text-xs text-on-surface-variant mt-0.5">Let AI build your task timeline slots for today.</p>
+                            </div>
+                        </button>
+                        <button onclick="aiAssistantCommand('Rebuild My Schedule')" class="glass-card p-4 rounded-xl text-left hover:border-primary/40 flex items-start gap-3.5 transition-all text-sm">
+                            <span class="material-symbols-outlined text-warning p-2 bg-warning/10 rounded-lg">construction</span>
+                            <div>
+                                <h4 class="font-semibold">Rebuild My Schedule</h4>
+                                <p class="text-xs text-on-surface-variant mt-0.5">Optimize calendar and reschedule around meetings.</p>
+                            </div>
+                        </button>
+                        <button onclick="aiAssistantCommand('Analyze My Productivity')" class="glass-card p-4 rounded-xl text-left hover:border-primary/40 flex items-start gap-3.5 transition-all text-sm">
+                            <span class="material-symbols-outlined text-success p-2 bg-success/10 rounded-lg">trending_up</span>
+                            <div>
+                                <h4 class="font-semibold">Analyze My Productivity</h4>
+                                <p class="text-xs text-on-surface-variant mt-0.5">Check focus score calculations and habits streak.</p>
+                            </div>
+                        </button>
+                        <button onclick="startFocusTimer(25, 'Focus Deep Work Session')" class="glass-card p-4 rounded-xl text-left hover:border-primary/40 flex items-start gap-3.5 transition-all text-sm">
+                            <span class="material-symbols-outlined text-danger p-2 bg-danger/10 rounded-lg">alarm</span>
+                            <div>
+                                <h4 class="font-semibold">Start Focus Mode</h4>
+                                <p class="text-xs text-on-surface-variant mt-0.5">Trigger 25-minute Deep Work Pomodoro countdown.</p>
+                            </div>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 5. INSIGHTS TAB -->
+                <section id="tab-insights" class="max-w-4xl mx-auto space-y-8 hidden animate-fade-up">
+                    <div>
+                        <h2 class="text-3xl font-bold tracking-tight">Productivity Insights</h2>
+                        <p class="text-on-surface-variant mt-1">DeepMind-powered habit audit, streaks, and focus metrics.</p>
+                    </div>
+
+                    <!-- Stats Row -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="glass-card rounded-card p-6">
+                            <span class="text-xs font-semibold text-on-surface-variant uppercase tracking-wider">Total Focus Time</span>
+                            <h3 class="text-3xl font-bold mt-2" id="insights-focus-hours">12.5 hrs</h3>
+                            <p class="text-xs text-on-surface-variant mt-1">Focus minutes logged over last 7 days.</p>
+                        </div>
+                        <div class="glass-card rounded-card p-6">
+                            <span class="text-xs font-semibold text-on-surface-variant uppercase tracking-wider">Best working hour</span>
+                            <h3 class="text-3xl font-bold mt-2">9:00 - 11:30</h3>
+                            <p class="text-xs text-on-surface-variant mt-1">Highest cognitive efficiency logged.</p>
+                        </div>
+                        <div class="glass-card rounded-card p-6">
+                            <span class="text-xs font-semibold text-on-surface-variant uppercase tracking-wider">Daily habit streak</span>
+                            <h3 class="text-3xl font-bold mt-2" id="insights-habit-streak">4 days</h3>
+                            <p class="text-xs text-on-surface-variant mt-1">Consistent consistency in deep focus.</p>
+                        </div>
+                    </div>
+
+                    <!-- Custom Visual SVG Line Chart Card -->
+                    <div class="glass-card rounded-card p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h4 class="font-bold">Weekly Performance Curve</h4>
+                            <span class="text-xs text-primary font-semibold">Focus score vs Days</span>
+                        </div>
+                        <!-- SVG chart representing graph dynamically -->
+                        <div class="w-full h-48 bg-white/2">
+                            <svg viewBox="0 0 600 180" class="w-full h-full">
+                                <defs>
+                                    <linearGradient id="chart-glow" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#4F8DFF" stop-opacity="0.25"/>
+                                        <stop offset="100%" stop-color="#4F8DFF" stop-opacity="0.0"/>
+                                    </linearGradient>
+                                </defs>
+                                <!-- Grid Lines -->
+                                <line x1="50" y1="20" x2="550" y2="20" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+                                <line x1="50" y1="70" x2="550" y2="70" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+                                <line x1="50" y1="120" x2="550" y2="120" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+                                <!-- Chart Graph Paths -->
+                                <path d="M 50,130 Q 130,50 210,80 T 370,110 T 550,40" fill="transparent" stroke="#4F8DFF" stroke-width="3" class="chart-line"/>
+                                <path d="M 50,130 Q 130,50 210,80 T 370,110 T 550,40 L 550,150 L 50,150 Z" fill="url(#chart-glow)"/>
+                                <!-- Points -->
+                                <circle cx="50" cy="130" r="4" fill="#7DD3FC"/>
+                                <circle cx="130" cy="70" r="4" fill="#7DD3FC"/>
+                                <circle cx="210" cy="80" r="4" fill="#7DD3FC"/>
+                                <circle cx="370" cy="110" r="4" fill="#7DD3FC"/>
+                                <circle cx="550" cy="40" r="4" fill="#7DD3FC"/>
+                                <!-- X Axis Labels -->
+                                <text x="50" y="170" fill="#AFAFAF" font-size="10" text-anchor="middle">Mon</text>
+                                <text x="130" y="170" fill="#AFAFAF" font-size="10" text-anchor="middle">Tue</text>
+                                <text x="210" y="170" fill="#AFAFAF" font-size="10" text-anchor="middle">Wed</text>
+                                <text x="290" y="170" fill="#AFAFAF" font-size="10" text-anchor="middle">Thu</text>
+                                <text x="370" y="170" fill="#AFAFAF" font-size="10" text-anchor="middle">Fri</text>
+                                <text x="460" y="170" fill="#AFAFAF" font-size="10" text-anchor="middle">Sat</text>
+                                <text x="550" y="170" fill="#AFAFAF" font-size="10" text-anchor="middle">Sun</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Habits Streaker Container -->
+                    <div class="glass-card rounded-card p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="font-bold">Habit Streaks Tracker</h4>
+                            <button onclick="document.getElementById('habit-create-modal').classList.remove('hidden')" class="text-xs text-primary hover:underline font-semibold flex items-center gap-1">
+                                <span class="material-symbols-outlined text-sm">add</span> Add Habit
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="habits-list-container">
+                            <!-- Filled dynamically -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6. SETTINGS TAB -->
+                <section id="tab-settings" class="max-w-2xl mx-auto space-y-8 hidden animate-fade-up">
+                    <div>
+                        <h2 class="text-3xl font-bold tracking-tight">System Settings</h2>
+                        <p class="text-on-surface-variant mt-1">Configure profile synchronizations, voice responses, and OAuth keys.</p>
+                    </div>
+
+                    <div class="glass-card rounded-card p-6 space-y-6">
+                        <!-- Daily Start Time & End Time -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-xs font-semibold text-on-surface-variant uppercase tracking-wider mb-2">Work hours start time</label>
+                                <input id="settings-start-time" type="time" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:border-primary focus:ring-0" value="09:00"/>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-on-surface-variant uppercase tracking-wider mb-2">Work hours end time</label>
+                                <input id="settings-end-time" type="time" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:border-primary focus:ring-0" value="17:00"/>
+                            </div>
+                        </div>
+
+                        <!-- Voice Toggles -->
+                        <div class="flex items-center justify-between border-t border-white/5 pt-6">
+                            <div>
+                                <h4 class="text-sm font-semibold">Enable AI Voice Intent Responses</h4>
+                                <p class="text-xs text-on-surface-variant mt-1">Let Thursday speak aloud when voice tasks are captured.</p>
+                            </div>
+                            <input id="settings-voice-enabled" type="checkbox" class="w-10 h-5 bg-white/10 rounded-full focus:ring-0 border-0 outline-none text-primary cursor-pointer" checked/>
+                        </div>
+
+                        <!-- Google Calendar Toggle -->
+                        <div class="flex items-center justify-between border-t border-white/5 pt-6">
+                            <div>
+                                <h4 class="text-sm font-semibold">Active Google Calendar integration</h4>
+                                <p class="text-xs text-on-surface-variant mt-1">Simulate syncing meetings dynamically to protect scheduling blocks.</p>
+                            </div>
+                            <input id="settings-sync-enabled" type="checkbox" class="w-10 h-5 bg-white/10 rounded-full focus:ring-0 border-0 outline-none text-primary cursor-pointer"/>
+                        </div>
+
+                        <!-- Save button -->
+                        <div class="border-t border-white/5 pt-6 flex justify-end">
+                            <button onclick="savePrefSettings()" class="bg-primary hover:bg-primary/90 text-black font-semibold text-sm px-6 py-2.5 rounded-xl transition-all">
+                                Save Preferences
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+
+            <!-- MOBILE BOTTOM BAR -->
+            <nav class="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-surface/30 backdrop-blur-2xl border-t border-white/5 flex items-center justify-around z-20">
+                <button onclick="switchTab('dashboard')" class="flex flex-col items-center text-on-surface-variant hover:text-white transition-all">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span class="text-[10px] mt-0.5">Dashboard</span>
+                </button>
+                <button onclick="switchTab('tasks')" class="flex flex-col items-center text-on-surface-variant hover:text-white transition-all">
+                    <span class="material-symbols-outlined">checklist</span>
+                    <span class="text-[10px] mt-0.5">Tasks</span>
+                </button>
+                <button onclick="switchTab('ai')" class="flex flex-col items-center text-primary transition-all">
+                    <span class="material-symbols-outlined text-2xl animate-pulse">smart_toy</span>
+                    <span class="text-[10px] mt-0.5">AI</span>
+                </button>
+                <button onclick="switchTab('calendar')" class="flex flex-col items-center text-on-surface-variant hover:text-white transition-all">
+                    <span class="material-symbols-outlined">calendar_today</span>
+                    <span class="text-[10px] mt-0.5">Calendar</span>
+                </button>
+                <button onclick="switchTab('settings')" class="flex flex-col items-center text-on-surface-variant hover:text-white transition-all">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span class="text-[10px] mt-0.5">Settings</span>
+                </button>
+            </nav>
+
+        </div>
+
+    </div>
+
+    <!-- ACTIVE DEEP WORK FOCUS TIMER OVERLAY -->
+    <div id="focus-overlay" class="fixed inset-0 bg-background/95 backdrop-blur-3xl z-50 flex items-center justify-center hidden animate-fade-in">
+        <div class="text-center space-y-8 max-w-md p-6">
+            <div class="relative w-64 h-64 mx-auto flex items-center justify-center rounded-full glass-panel border border-danger/30 shadow-[0_0_50px_rgba(239,68,68,0.15)] animate-pulse">
+                <div class="text-center z-10 space-y-1">
+                    <h3 class="text-6xl font-bold font-mono tracking-wider text-white" id="focus-timer-clock">25:00</h3>
+                    <p class="text-xs text-danger uppercase tracking-widest font-semibold" id="focus-timer-status">Deep Work Session</p>
+                </div>
+            </div>
+            <div class="space-y-2">
+                <h2 class="text-2xl font-bold" id="focus-task-title">Review DeepMind Specs</h2>
+                <p class="text-sm text-on-surface-variant">Focus helper is huming white noise. Put phone away and complete the mission.</p>
+            </div>
+            <div class="flex items-center justify-center gap-4">
+                <button onclick="cancelFocusTimer()" class="border border-white/10 hover:bg-white/5 text-white font-semibold text-sm px-6 py-2.5 rounded-xl transition-all">
+                    Abandon Session
+                </button>
+                <button onclick="completeFocusTimer()" class="bg-success hover:bg-success/90 text-black font-semibold text-sm px-6 py-2.5 rounded-xl transition-all">
+                    Complete Focus Block
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NEW TASK CREATION MODAL -->
+    <div id="task-create-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 flex items-center justify-center hidden">
+        <div class="glass-panel w-full max-w-md rounded-card p-6 space-y-4 m-4">
+            <div class="flex items-center justify-between border-b border-white/5 pb-3">
+                <h3 class="text-lg font-bold">New Executive Task</h3>
+                <button onclick="document.getElementById('task-create-modal').classList.add('hidden')" class="text-on-surface-variant hover:text-white">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-on-surface-variant uppercase tracking-wider mb-1.5">Task title</label>
+                    <input id="create-task-title" type="text" placeholder="e.g. Code database schema migrations" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:border-primary focus:ring-0"/>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-on-surface-variant uppercase tracking-wider mb-1.5">Deadline date & time</label>
+                    <input id="create-task-deadline" type="datetime-local" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:border-primary focus:ring-0"/>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-on-surface-variant uppercase tracking-wider mb-1.5">Priority</label>
+                        <select id="create-task-priority" class="w-full bg-surface border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:border-primary focus:ring-0">
+                            <option value="HIGH">High</option>
+                            <option value="MEDIUM" selected>Medium</option>
+                            <option value="LOW">Low</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-on-surface-variant uppercase tracking-wider mb-1.5">Difficulty</label>
+                        <select id="create-task-difficulty" class="w-full bg-surface border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:border-primary focus:ring-0">
+                            <option value="HARD">Hard (3h+)</option>
+                            <option value="MEDIUM" selected>Medium (1.5h)</option>
+                            <option value="EASY">Easy (30m)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-on-surface-variant uppercase tracking-wider mb-1.5">Energy Level</label>
+                        <select id="create-task-energy" class="w-full bg-surface border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:border-primary focus:ring-0">
+                            <option value="HIGH">High Energy</option>
+                            <option value="MEDIUM" selected>Medium Energy</option>
+                            <option value="LOW">Low Energy</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-on-surface-variant uppercase tracking-wider mb-1.5">Category</label>
+                        <input id="create-task-category" type="text" value="Work" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:border-primary focus:ring-0"/>
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-end gap-3 pt-3">
+                <button onclick="document.getElementById('task-create-modal').classList.add('hidden')" class="border border-white/10 hover:bg-white/5 text-white font-semibold text-xs px-4 py-2.5 rounded-xl transition-all">Cancel</button>
+                <button onclick="submitNewTask()" class="bg-primary hover:bg-primary/90 text-black font-semibold text-xs px-5 py-2.5 rounded-xl transition-all flex items-center gap-1">
+                    <span class="material-symbols-outlined text-sm font-bold">done</span> Confirm with AI
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NEW HABIT CREATION MODAL -->
+    <div id="habit-create-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 flex items-center justify-center hidden">
+        <div class="glass-panel w-full max-w-md rounded-card p-6 space-y-4 m-4">
+            <div class="flex items-center justify-between border-b border-white/5 pb-3">
+                <h3 class="text-lg font-bold">New Routine Habit</h3>
+                <button onclick="document.getElementById('habit-create-modal').classList.add('hidden')" class="text-on-surface-variant hover:text-white">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-on-surface-variant uppercase tracking-wider mb-1.5">Habit Title</label>
+                    <input id="create-habit-title" type="text" placeholder="e.g. Morning Meditation" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:border-primary focus:ring-0"/>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-on-surface-variant uppercase tracking-wider mb-1.5">Description</label>
+                    <input id="create-habit-desc" type="text" placeholder="e.g. 10 minutes deep breathing before work." class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:border-primary focus:ring-0"/>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-on-surface-variant uppercase tracking-wider mb-1.5">Frequency</label>
+                    <select id="create-habit-frequency" class="w-full bg-surface border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:border-primary focus:ring-0">
+                        <option value="DAILY" selected>Daily</option>
+                        <option value="WEEKLY">Weekly</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end gap-3 pt-3">
+                <button onclick="document.getElementById('habit-create-modal').classList.add('hidden')" class="border border-white/10 hover:bg-white/5 text-white font-semibold text-xs px-4 py-2.5 rounded-xl transition-all">Cancel</button>
+                <button onclick="submitNewHabit()" class="bg-primary hover:bg-primary/90 text-black font-semibold text-xs px-5 py-2.5 rounded-xl transition-all">Create Habit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Global Floating Alerts Center -->
+    <div id="alert-toast" class="fixed bottom-6 right-6 z-50 glass-card bg-surface/80 border border-primary/20 p-4 rounded-xl max-w-sm flex items-start gap-3 shadow-2xl transition-all duration-500 translate-y-20 opacity-0 pointer-events-none">
+        <div class="p-1.5 bg-primary/10 rounded-lg text-primary" id="toast-icon-container">
+            <span class="material-symbols-outlined text-lg" id="toast-icon">notifications</span>
+        </div>
+        <div>
+            <h4 class="text-xs font-bold text-white uppercase tracking-wider" id="toast-title">Notification</h4>
+            <p class="text-xs text-on-surface-variant mt-0.5 leading-relaxed" id="toast-body">Context alert generated by Thursday AI.</p>
+        </div>
+    </div>
+
+    <!-- SCRIPT LOGIC FOR INTEGRATION -->
+    <script>
+        let cachedTasks = [];
+        let cachedSchedules = [];
+        let cachedHabits = [];
+        let currentFilter = 'all';
+        let focusTimer = null;
+        let focusSeconds = 0;
+        let activeFocusTask = null;
+
+        // Startup Hooks
+        window.addEventListener('DOMContentLoaded', () => {
+            initApp();
+            initWebGLOrb();
+        });
+
+        async function initApp() {
+            showToast("Welcome", "Thursday AI Executive Assistant active.", "auto_awesome");
+            await loadDashboard();
+            await loadTasks();
+            await loadCalendar();
+            await loadHabits();
+        }
+
+        // Tab Switch Router
+        function switchTab(tabName) {
+            // Hide all
+            ['dashboard', 'tasks', 'calendar', 'ai', 'insights', 'settings'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`nav-${t}`);
+                if (btn) btn.classList.remove('nav-active');
+            });
+            
+            // Show target
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            const targetBtn = document.getElementById(`nav-${tabName}`);
+            if (targetBtn) targetBtn.classList.add('nav-active');
+            
+            // Reflow charts if selected
+            if (tabName === 'insights') {
+                setTimeout(() => {
+                    const lines = document.querySelectorAll('.chart-line');
+                    lines.forEach(l => {
+                        l.style.animation = 'none';
+                        l.offsetHeight; /* trigger reflow */
+                        l.style.animation = null;
+                    });
+                }, 100);
+            }
+        }
+
+        // Global Alert Toast
+        function showToast(title, body, icon = 'notifications') {
+            const toast = document.getElementById('alert-toast');
+            document.getElementById('toast-title').textContent = title;
+            document.getElementById('toast-body').textContent = body;
+            document.getElementById('toast-icon').textContent = icon;
+            
+            toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+            }, 6000);
+        }
+
+        // GET /dashboard
+        async function loadDashboard() {
+            try {
+                const res = await fetch('/api/v1/dashboard');
+                const data = await res.json();
+                
+                document.getElementById('dashboard-greeting').textContent = data.greeting.split('.')[0];
+                if (data.greeting.includes('.')) {
+                    document.getElementById('dashboard-quote').textContent = data.greeting.substring(data.greeting.indexOf('.') + 1).trim();
+                }
+                
+                document.getElementById('val-focus-score').textContent = Math.round(data.focus_score);
+                document.getElementById('val-completion-pred').textContent = Math.round(data.completion_prediction) + '%';
+                
+                // SVG Progress Ring calculations
+                const circumference = 2 * Math.PI * 34; // 213.6
+                const offset = circumference - (data.focus_score / 100) * circumference;
+                document.getElementById('score-ring-circle').style.strokeDashoffset = offset;
+                
+                // Load Timeline cards (limit 3)
+                const scheds = data.today_timeline.slice(0, 3);
+                let html = '';
+                if (scheds.length === 0) {
+                    html = '<p class="text-sm italic text-on-surface-variant">No scheduled tasks logged for today.</p>';
+                } else {
+                    scheds.forEach(s => {
+                        const start = s.start_time.split('T')[1].substring(0, 5);
+                        const categoryColor = s.category === 'BREAK' ? 'text-secondary' : 'text-primary';
+                        html += `
+                        <div class="flex gap-4 relative z-10 items-center bg-white/2 p-4 rounded-xl border border-white/5">
+                            <div class="w-14 text-right">
+                                <span class="text-xs font-mono text-on-surface-variant">${start}</span>
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="text-sm font-semibold">${s.title}</h4>
+                                <span class="text-[10px] ${categoryColor} uppercase tracking-wider font-bold">${s.category}</span>
+                            </div>
+                        </div>`;
+                    });
+                }
+                document.getElementById('timeline-schedule-container').innerHTML = html;
+
+                // Load AI Suggestions list
+                let sugHtml = '';
+                data.ai_recommendations.forEach(rec => {
+                    sugHtml += `
+                    <li class="flex items-start gap-2 text-on-surface-variant hover:text-white transition-colors">
+                        <span class="material-symbols-outlined text-primary text-sm mt-0.5">lightbulb</span>
+                        <span>${rec}</span>
+                    </li>`;
+                });
+                document.getElementById('dashboard-ai-suggestions').innerHTML = sugHtml;
+
+                // Set MIT Title
+                if (data.upcoming_deadlines.length > 0) {
+                    document.getElementById('val-mit-title').textContent = data.upcoming_deadlines[0].title;
+                } else {
+                    document.getElementById('val-mit-title').textContent = "Organize workload";
+                }
+
+            } catch (err) {
+                console.error("Dashboard load failed", err);
+            }
+        }
+
+        // GET /tasks
+        async function loadTasks() {
+            try {
+                const res = await fetch('/api/v1/tasks');
+                cachedTasks = await res.json();
+                renderTasks();
+            } catch (err) {
+                console.error("Tasks fetch failed", err);
+            }
+        }
+
+        function renderTasks() {
+            let filtered = cachedTasks;
+            if (currentFilter === 'active') {
+                filtered = cachedTasks.filter(t => !t.is_completed && !t.is_archived);
+            } else if (currentFilter === 'completed') {
+                filtered = cachedTasks.filter(t => t.is_completed);
+            } else if (currentFilter === 'archived') {
+                filtered = cachedTasks.filter(t => t.is_archived);
+            }
+            
+            const container = document.getElementById('tasks-list-container');
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                <div class="glass-card rounded-card p-8 text-center space-y-3">
+                    <span class="material-symbols-outlined text-primary text-4xl">emoji_events</span>
+                    <h4 class="font-bold text-lg">Workload Complete!</h4>
+                    <p class="text-sm text-on-surface-variant max-w-xs mx-auto">You have completed all active tasks. Let Thursday AI plan your schedule tomorrow.</p>
+                </div>`;
+                return;
+            }
+
+            let html = '';
+            filtered.forEach(t => {
+                const isChecked = t.is_completed ? 'checked' : '';
+                const titleClass = t.is_completed ? 'line-through text-on-surface-variant' : 'text-white';
+                const riskPct = Math.round(t.completion_risk * 100);
+                const riskColor = riskPct > 40 ? 'text-danger' : riskPct > 15 ? 'text-warning' : 'text-success';
+                const dateStr = t.deadline ? new Date(t.deadline).toLocaleDateString(undefined, {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'}) : 'No deadline';
+                
+                html += `
+                <div class="glass-card rounded-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex items-start gap-4">
+                        <input type="checkbox" onclick="toggleTaskCompletion('${t.id}', this.checked)" ${isChecked} class="mt-1 rounded border-white/20 bg-transparent text-primary focus:ring-0 cursor-pointer"/>
+                        <div>
+                            <h3 class="text-base font-bold ${titleClass}">${t.title}</h3>
+                            <p class="text-xs text-on-surface-variant mt-1">
+                                Category: ${t.category} | Est: ${t.estimated_minutes}m | Due: ${dateStr}
+                            </p>
+                            ${t.ai_recommendation ? `
+                            <div class="mt-3 flex items-start gap-2 bg-white/2 p-2.5 rounded-lg border border-white/5 text-xs text-on-surface-variant leading-relaxed">
+                                <span class="material-symbols-outlined text-primary text-sm mt-0.5">smart_toy</span>
+                                <span>${t.ai_recommendation}</span>
+                            </div>` : ''}
+                        </div>
+                    </div>
+                    <div class="flex flex-row md:flex-col items-center md:items-end justify-between md:justify-center border-t md:border-t-0 border-white/5 pt-3 md:pt-0 shrink-0 gap-3">
+                        <div class="text-right">
+                            <span class="text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant block">Completion Risk</span>
+                            <span class="text-sm font-bold ${riskColor}">${riskPct}%</span>
+                        </div>
+                        ${!t.is_completed ? `
+                        <button onclick="startFocusTimer(${t.estimated_minutes}, '${t.title}')" class="bg-white/5 hover:bg-primary hover:text-black border border-white/10 hover:border-primary text-white font-semibold text-xs px-3.5 py-1.5 rounded-lg transition-all">
+                            Start Focus
+                        </button>` : ''}
+                    </div>
+                </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function filterTasks(type) {
+            currentFilter = type;
+            document.querySelectorAll('.task-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-white/10', 'text-white');
+                btn.classList.add('text-on-surface-variant');
+            });
+            event.target.classList.add('bg-white/10', 'text-white');
+            event.target.classList.remove('text-on-surface-variant');
+            renderTasks();
+        }
+
+        // POST /tasks
+        async function submitNewTask() {
+            const title = document.getElementById('create-task-title').value;
+            const deadline = document.getElementById('create-task-deadline').value;
+            const priority = document.getElementById('create-task-priority').value;
+            const difficulty = document.getElementById('create-task-difficulty').value;
+            const energy = document.getElementById('create-task-energy').value;
+            const category = document.getElementById('create-task-category').value;
+            
+            if (!title) {
+                alert("Please fill in task title");
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/v1/tasks', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        title,
+                        deadline: deadline ? new Date(deadline).toISOString() : null,
+                        priority,
+                        difficulty,
+                        energy_required: energy,
+                        category
+                    })
+                });
+                
+                if (res.ok) {
+                    document.getElementById('task-create-modal').classList.add('hidden');
+                    // Reset fields
+                    document.getElementById('create-task-title').value = '';
+                    document.getElementById('create-task-deadline').value = '';
+                    
+                    showToast("Task Created", "AI analyzed workload risks successfully.", "auto_awesome");
+                    await loadTasks();
+                    await loadDashboard();
+                }
+            } catch (err) {
+                console.error("Task creation failed", err);
+            }
+        }
+
+        // PATCH /tasks/{id} (toggle completion)
+        async function toggleTaskCompletion(id, isCompleted) {
+            try {
+                const res = await fetch(`/api/v1/tasks/${id}`, {
+                    method: 'PATCH',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({is_completed: isCompleted})
+                });
+                if (res.ok) {
+                    showToast("Task Updated", isCompleted ? "Task complete." : "Task active.", "done");
+                    await loadTasks();
+                    await loadDashboard();
+                }
+            } catch (err) {
+                console.error("Task completion update failed", err);
+            }
+        }
+
+        // POST /tasks/archive
+        async function archiveCompletedTasks() {
+            try {
+                const res = await fetch('/api/v1/tasks/archive', {method: 'POST'});
+                if (res.ok) {
+                    showToast("Tasks Archived", "Completed workload moved to archive storage.", "archive");
+                    await loadTasks();
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // GET /calendar sync
+        async function loadCalendar() {
+            try {
+                const res = await fetch('/api/v1/calendar');
+                const events = await res.json();
+                
+                const container = document.getElementById('calendar-timeline-container');
+                if (events.length === 0) {
+                    container.innerHTML = '<p class="text-sm italic text-on-surface-variant">No calendar events synced. Use Sync Calendar to load meetings.</p>';
+                    return;
+                }
+
+                let html = '';
+                events.forEach(e => {
+                    const start = new Date(e.start_time).toLocaleTimeString(undefined, {hour: '2-digit', minute:'2-digit'});
+                    const end = new Date(e.end_time).toLocaleTimeString(undefined, {hour: '2-digit', minute:'2-digit'});
+                    html += `
+                    <div class="flex gap-6 relative items-center border border-white/5 p-4 rounded-xl bg-white/2 hover:bg-white/5 transition-all">
+                        <div class="w-20 text-right font-mono text-xs text-on-surface-variant shrink-0">
+                            ${start} - ${end}
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-semibold">${e.title}</h4>
+                            <p class="text-xs text-on-surface-variant mt-0.5">${e.location || 'No Location'} | Status: ${e.status}</p>
+                        </div>
+                    </div>`;
+                });
+                container.innerHTML = html;
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function syncGoogleCalendar() {
+            try {
+                const res = await fetch('/api/v1/calendar/sync', {method: 'POST'});
+                if (res.ok) {
+                    showToast("Calendar Synced", "Synced meetings and detected conflicts.", "sync");
+                    await loadCalendar();
+                    await loadDashboard();
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // POST /calendar/rebuild
+        async function triggerScheduleRebuild() {
+            showToast("AI Optimization", "Gemini is building your daily schedule...", "construction");
+            try {
+                const res = await fetch('/api/v1/calendar/rebuild', {method: 'POST'});
+                if (res.ok) {
+                    showToast("Schedule Rebuilt", "Daily agenda rearranged around meetings.", "auto_awesome");
+                    await loadCalendar();
+                    await loadDashboard();
+                    switchTab('calendar');
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // GET /habits
+        async function loadHabits() {
+            try {
+                const res = await fetch('/api/v1/habits');
+                cachedHabits = await res.json();
+                
+                const container = document.getElementById('habits-list-container');
+                if (cachedHabits.length === 0) {
+                    container.innerHTML = '<p class="text-sm italic text-on-surface-variant">No routine habits added yet.</p>';
+                    return;
+                }
+
+                let html = '';
+                cachedHabits.forEach(h => {
+                    html += `
+                    <div class="glass-card p-4 rounded-xl flex items-center justify-between border border-white/5">
+                        <div>
+                            <h4 class="text-sm font-bold">${h.title}</h4>
+                            <p class="text-xs text-on-surface-variant mt-0.5">Streak: ${h.streak} days | Best: ${h.best_streak}d</p>
+                        </div>
+                        <button onclick="completeHabit('${h.id}')" class="bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 p-2 rounded-lg transition-all scale-95 active:scale-98">
+                            <span class="material-symbols-outlined text-sm block">done</span>
+                        </button>
+                    </div>`;
+                });
+                container.innerHTML = html;
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // POST /habits
+        async function submitNewHabit() {
+            const title = document.getElementById('create-habit-title').value;
+            const desc = document.getElementById('create-habit-desc').value;
+            const frequency = document.getElementById('create-habit-frequency').value;
+            
+            if (!title) return;
+
+            try {
+                const res = await fetch('/api/v1/habits', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({title, description: desc, frequency})
+                });
+                if (res.ok) {
+                    document.getElementById('habit-create-modal').classList.add('hidden');
+                    document.getElementById('create-habit-title').value = '';
+                    document.getElementById('create-habit-desc').value = '';
+                    showToast("Habit Created", "Routine tracker set up.", "emoji_events");
+                    await loadHabits();
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // POST /habits/{id}/complete
+        async function completeHabit(id) {
+            try {
+                const res = await fetch(`/api/v1/habits/${id}/complete`, {method: 'POST'});
+                if (res.ok) {
+                    showToast("Habit Checked-In", "Consistency record logged.", "emoji_events");
+                    await loadHabits();
+                } else {
+                    const errObj = await res.json();
+                    alert(errObj.detail);
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // POST /gmail/sync
+        async function syncGmailEmails() {
+            showToast("Gmail Search", "Connecting to inbox & extracting items...", "sync");
+            try {
+                const res = await fetch('/api/v1/gmail/sync', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({max_results: 3})
+                });
+                if (res.ok) {
+                    const emails = await res.json();
+                    let html = '';
+                    emails.forEach(e => {
+                        const icon = e.status === 'CONVERTED' ? 'check_circle' : 'add_task';
+                        const color = e.status === 'CONVERTED' ? 'text-success' : 'text-primary hover:underline';
+                        const action = e.status === 'CONVERTED' ? '' : `onclick="extractTaskFromEmail('${e.id}')"`;
+                        
+                        html += `
+                        <div class="flex items-start justify-between border-b border-white/5 pb-2.5">
+                            <div>
+                                <h5 class="font-bold text-white">${e.subject}</h5>
+                                <p class="text-[10px] text-on-surface-variant mt-0.5">From: ${e.sender}</p>
+                            </div>
+                            <button ${action} class="${color}">
+                                <span class="material-symbols-outlined text-sm">${icon}</span>
+                            </button>
+                        </div>`;
+                    });
+                    document.getElementById('gmail-inbox-preview').innerHTML = html;
+                    showToast("Inbox Analyzed", "Found pending deliverables.", "mail");
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // POST /gmail/extract/{id}
+        async function extractTaskFromEmail(id) {
+            showToast("Extracting Task", "Gemini is writing the ticket specifications...", "auto_awesome");
+            try {
+                const res = await fetch(`/api/v1/gmail/extract/${id}`, {method: 'POST'});
+                if (res.ok) {
+                    showToast("Task Extracted", "Added task to todo logs.", "auto_awesome");
+                    await loadTasks();
+                    await loadDashboard();
+                    await syncGmailEmails();
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // AI Assistant chat console
+        async function handleChatSubmit(event) {
+            if (event.key === 'Enter') {
+                const input = document.getElementById('ai-chat-input');
+                const text = input.value;
+                if (!text) return;
+                
+                input.value = '';
+                await aiAssistantCommand(text);
+            }
+        }
+
+        async function aiAssistantCommand(text) {
+            const outBox = document.getElementById('ai-assistant-output-box');
+            const outText = document.getElementById('ai-assistant-output-text');
+            
+            outBox.classList.remove('hidden');
+            outText.textContent = "Processing commands...";
+            
+            try {
+                const res = await fetch('/api/v1/voice', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({speech_text: text})
+                });
+                const data = await res.json();
+                
+                outText.textContent = data.response_text;
+                showToast("AI Assistant", "Processed verbal instructions successfully.", "auto_awesome");
+                
+                // Refresh data if action matched
+                if (data.executed_action) {
+                    await loadTasks();
+                    await loadDashboard();
+                }
+            } catch (err) {
+                outText.textContent = "Request transmission error. Please ensure local server is running.";
+            }
+        }
+
+        // Voice record simulation
+        function startVoiceSimulation() {
+            const icon = document.getElementById('voice-icon');
+            if (icon.textContent === 'mic') {
+                icon.textContent = 'mic_double';
+                icon.classList.add('text-danger');
+                showToast("Voice Mode", "Listening... Say something like: 'Create task code liquid glass'", "mic");
+                
+                setTimeout(() => {
+                    icon.textContent = 'mic';
+                    icon.classList.remove('text-danger');
+                    document.getElementById('ai-chat-input').value = "Create task build landing page";
+                    showToast("Captured transcript", "Text: 'Create task build landing page'. Press enter to send.", "mic");
+                }, 3000);
+            }
+        }
+
+        // Focus Mode pomodoro timers
+        function startFocusTimer(minutes, taskTitle) {
+            document.getElementById('focus-task-title').textContent = taskTitle;
+            document.getElementById('focus-overlay').classList.remove('hidden');
+            
+            focusSeconds = minutes * 60;
+            activeFocusTask = taskTitle;
+            
+            updateFocusClock();
+            focusTimer = setInterval(() => {
+                focusSeconds--;
+                updateFocusClock();
+                if (focusSeconds <= 0) {
+                    completeFocusTimer();
+                }
+            }, 1000);
+            
+            // Log session start activity
+            fetch('/api/v1/focus', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({duration_minutes: minutes, state: 'STARTED', notes: `Focusing on ${taskTitle}`})
+            });
+        }
+
+        function updateFocusClock() {
+            const m = Math.floor(focusSeconds / 60).toString().padStart(2, '0');
+            const s = (focusSeconds % 60).toString().padStart(2, '0');
+            document.getElementById('focus-timer-clock').textContent = `${m}:${s}`;
+        }
+
+        function cancelFocusTimer() {
+            clearInterval(focusTimer);
+            document.getElementById('focus-overlay').classList.add('hidden');
+            showToast("Focus Aborted", "Pomodoro timer terminated.", "warning");
+        }
+
+        async function completeFocusTimer() {
+            clearInterval(focusTimer);
+            document.getElementById('focus-overlay').classList.add('hidden');
+            showToast("Session Complete", "Great job! Logged focus score impact.", "emoji_events");
+            
+            // Log focus session completed in DB
+            try {
+                await fetch('/api/v1/focus', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({duration_minutes: 25, state: 'COMPLETED', notes: `Finished focus block for ${activeFocusTask}`})
+                });
+                await loadDashboard();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // GET /settings save
+        async function savePrefSettings() {
+            const start = document.getElementById('settings-start-time').value;
+            const end = document.getElementById('settings-end-time').value;
+            const voice = document.getElementById('settings-voice-enabled').checked;
+            const sync = document.getElementById('settings-sync-enabled').checked;
+            
+            try {
+                const res = await fetch('/api/v1/settings', {
+                    method: 'PATCH',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        daily_start_time: start + ":00",
+                        daily_end_time: end + ":00",
+                        voice_enabled: voice,
+                        google_sync_enabled: sync
+                    })
+                });
+                if (res.ok) {
+                    showToast("Settings Saved", "System preferences synced.", "settings");
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function triggerTestAlert() {
+            fetch('/api/v1/notifications/test', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({title: "⚠️ Workload Risk warning", body: "Focus score decreased. Clear today's MIT before deadline."})
+            }).then(() => {
+                showToast("Smart Alert Dispatch", "Firebase Cloud Messaging test alert fired.", "warning");
+            });
+        }
+
+        // WebGL Liquid Glass Orb canvas setup
+        function initWebGLOrb() {
+            const canvas = document.getElementById('shader-canvas-ANIMATION_8');
+            const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+            if (!gl) return;
+
+            function syncSize() {
+                const w = canvas.clientWidth || 250;
+                const h = canvas.clientHeight || 250;
+                if (canvas.width !== w || canvas.height !== h) {
+                    canvas.width = w;
+                    canvas.height = h;
+                }
+            }
+            syncSize();
+
+            const vs = `attribute vec2 a_position;
+            varying vec2 v_texCoord;
+            void main() {
+                v_texCoord = a_position * 0.5 + 0.5;
+                gl_Position = vec4(a_position, 0.0, 1.0);
+            }`;
+            
+            const fs = `precision highp float;
+            uniform float u_time;
+            uniform vec2 u_resolution;
+            uniform vec2 u_mouse;
+            varying vec2 v_texCoord;
+            
+            #define PI 3.14159265359
+            
+            mat2 rotate2d(float angle) {
+                return mat2(cos(angle), -sin(angle), sin(angle), cos(angle));
+            }
+            
+            float ring(vec2 p, float r, float thickness) {
+                return smoothstep(thickness, 0.0, abs(length(p) - r));
+            }
+            
+            float arc(vec2 p, float r, float thickness, float start, float end) {
+                float d = abs(length(p) - r);
+                float angle = atan(p.y, p.x);
+                if (angle < 0.0) angle += 2.0 * PI;
+                float mask = step(start, angle) * step(angle, end);
+                return smoothstep(thickness, 0.0, d) * mask;
+            }
+            
+            void main() {
+                vec2 uv = v_texCoord;
+                vec2 p = uv - 0.5;
+                p.x *= u_resolution.x / u_resolution.y;
+                
+                vec3 color1 = vec3(0.31, 0.55, 1.0); // #4F8DFF
+                vec3 color2 = vec3(0.49, 0.83, 0.99); // #7DD3FC
+                vec3 finalColor = vec3(0.0);
+                
+                // HUD rings rotation
+                float r1 = ring(rotate2d(u_time * 0.4) * p, 0.26, 0.006);
+                float r2 = arc(rotate2d(-u_time * 0.6) * p, 0.29, 0.008, 0.0, PI * 1.5);
+                float r3 = arc(rotate2d(u_time * 1.0) * p, 0.22, 0.004, PI, PI * 1.8);
+                
+                // Pulsing central orb core
+                float d = length(p);
+                float pulse = 0.015 * sin(u_time * 3.5);
+                float coreRadius = 0.14 + pulse;
+                float coreGlow = 0.012 / abs(d - coreRadius + 0.008);
+                
+                float flicker = sin(u_time * 15.0) * 0.08 + 0.92;
+                vec3 coreColor = mix(color1, color2, sin(u_time) * 0.5 + 0.5) * coreGlow * flicker;
+                
+                finalColor += color1 * r1 * 0.7;
+                finalColor += color2 * r2 * 0.8;
+                finalColor += color1 * r3 * 0.6;
+                finalColor += coreColor;
+                
+                float atmosphere = exp(-d * 4.0);
+                finalColor += color1 * atmosphere * 0.18;
+                
+                gl_FragColor = vec4(finalColor, clamp(max(r1, max(r2, max(r3, coreGlow))), 0.0, 1.0) * 0.95);
+            }`;
+
+            function cs(type, src) {
+                const s = gl.createShader(type);
+                gl.shaderSource(s, src);
+                gl.compileShader(s);
+                return s;
+            }
+            
+            const prog = gl.createProgram();
+            gl.attachShader(prog, cs(gl.VERTEX_SHADER, vs));
+            gl.attachShader(prog, cs(gl.FRAGMENT_SHADER, fs));
+            gl.linkProgram(prog);
+            gl.useProgram(prog);
+
+            const buf = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+            
+            const pos = gl.getAttribLocation(prog, 'a_position');
+            gl.enableVertexAttribArray(pos);
+            gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+            
+            const uTime = gl.getUniformLocation(prog, 'u_time');
+            const uRes = gl.getUniformLocation(prog, 'u_resolution');
+
+            function render(t) {
+                syncSize();
+                gl.viewport(0, 0, canvas.width, canvas.height);
+                if (uTime) gl.uniform1f(uTime, t * 0.001);
+                if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+                gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+                requestAnimationFrame(render);
+            }
+            render(0);
+        }
+    </script>
+</body>
+</html>
